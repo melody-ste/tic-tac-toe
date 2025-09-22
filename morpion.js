@@ -4,6 +4,9 @@ class Morpion {
     turn = 0;
 	gameOver = false;
 
+    history = [];
+    historyIndex = -1;
+
 	gridMap = [
 		[null, null, null],
 		[null, null, null],
@@ -28,6 +31,8 @@ class Morpion {
 		if (this.iaPlayer === 'J1') {
 			this.doPlayIa();
 		}
+        document.getElementById('undo').onclick = () => this.undo();
+        document.getElementById('redo').onclick = () => this.redo();
 	}
 
 	getCell = (x, y) => {
@@ -101,6 +106,14 @@ class Morpion {
 		endMessageElement.style.display = 'block';
 	}
 
+    createSnapshot = () => {
+        return {
+            gridMap: this.gridMap.map(line => [...line]),
+            turn: this.turn,
+            gameOver: this.gameOver
+        };
+    };
+
 	drawHit = (x, y, player) => {
 		if (this.gridMap[y][x] !== null) {
 			return false;
@@ -110,8 +123,48 @@ class Morpion {
         this.turn += 1;
 		this.getCell(x, y).classList.add(`filled-${player}`);
 		this.checkWinner(player);
+
+        this.history = this.history.slice(0, this.historyIndex + 1); 
+        this.history.push(this.createSnapshot());
+        this.historyIndex++;
+
 		return true;
 	}
+
+    restoreSnapshot = (snapshot) => {
+        this.gridMap = snapshot.gridMap.map(line => [...line]);
+        this.turn = snapshot.turn;
+        this.gameOver = snapshot.gameOver;
+
+        // mettre à jour l’affichage
+        this.redrawBoard();
+    };
+
+    redrawBoard = () => {
+        this.gridMap.forEach((line, y) => {
+            line.forEach((cell, x) => {
+                const el = this.getCell(x, y);
+                el.classList.remove("filled-J1", "filled-J2");
+                if (cell) {
+                    el.classList.add(`filled-${cell}`);
+                }
+            });
+        });
+    };
+
+    undo = () => {
+        if (this.historyIndex > 0) {
+            this.historyIndex--;
+            this.restoreSnapshot(this.history[this.historyIndex]);
+        }
+    };
+
+    redo = () => {
+        if (this.historyIndex < this.history.length - 1) {
+            this.historyIndex++;
+            this.restoreSnapshot(this.history[this.historyIndex]);
+        }
+    };
 
 	doPlayHuman = (x, y) => {
 		if (this.gameOver) {
