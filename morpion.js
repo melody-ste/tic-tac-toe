@@ -182,6 +182,10 @@ class Morpion {
             });
         });
 
+        const endMessageElement = document.getElementById('end-message');
+        endMessageElement.textContent = '';
+        endMessageElement.style.display = 'none';
+        
         this.memento = new Memento();
 
         this.initGame();
