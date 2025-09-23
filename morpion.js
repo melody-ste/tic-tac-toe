@@ -127,13 +127,13 @@ class Morpion {
 		return true;
 	}
 
-      createSnapshot() {
-    return {
-      gridMap: this.gridMap.map(line => [...line]), // copie du tableau
-      turn: this.turn,
-      gameOver: this.gameOver
-    };
-  }
+    createSnapshot() {
+        return {
+        gridMap: this.gridMap.map(line => [...line]), // copie du tableau
+        turn: this.turn,
+        gameOver: this.gameOver
+        };
+    }
 
     restoreSnapshot(snapshot) {
         this.gridMap = snapshot.gridMap.map(line => [...line]);
@@ -150,8 +150,7 @@ class Morpion {
                 }
             });
         });
-    }
-    
+    }  
 
     undo = () => {
         const snapshot = this.memento.undo();
@@ -165,6 +164,27 @@ class Morpion {
         if (snapshot) {
             this.restoreSnapshot(snapshot);
         }
+    };
+
+    resetGame = () => {
+        this.gridMap = [
+            [null, null, null],
+            [null, null, null],
+            [null, null, null],
+        ];
+        this.turn = 0;
+        this.gameOver = false;
+
+        this.gridMap.forEach((line, y) => {
+            line.forEach((cell, x) => {
+            const cellElement = this.getCell(x, y);
+            cellElement.className = "cell";
+            });
+        });
+
+        this.memento = new Memento();
+
+        this.initGame();
     };
 
 	doPlayHuman = (x, y) => {

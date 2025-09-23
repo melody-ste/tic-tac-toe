@@ -27,13 +27,15 @@
             <button id="redo">Redo</button>
         </section>
         <section class="actions">
-            <a class="replay-button" href="./index.html">Rejouer</a>
+            <button id="replay">Rejouer</button>
         </section>
         <div class="end-message" id="end-message"></div>
         
         <script type="module">
             import Morpion from "./morpion.js";
             const morpion = new Morpion();
+
+            document.getElementById("replay").onclick = () => morpion.resetGame();
         </script>
     </body>
 </html>
