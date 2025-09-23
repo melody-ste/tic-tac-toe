@@ -1,11 +1,10 @@
+import Memento from "./Memento.js";
+
 class Morpion {
 	humanPlayer = 'J1';
 	iaPlayer = 'J2';
     turn = 0;
 	gameOver = false;
-
-    history = [];
-    historyIndex = -1;
 
 	gridMap = [
 		[null, null, null],
@@ -16,7 +15,14 @@ class Morpion {
 	constructor(firstPlayer = 'J1') {
 		this.humanPlayer = firstPlayer;
 		this.iaPlayer = (firstPlayer === 'J1') ? 'J2' : 'J1';
+        this.memento = new Memento();
+        this.memento.loadFromLocalStorage();
+
 		this.initGame();
+        const snapshot = this.memento.getCurrent();
+        if (snapshot) {
+            this.restoreSnapshot(snapshot);
+        }
 	}
 
 	initGame = () => {
@@ -106,14 +112,6 @@ class Morpion {
 		endMessageElement.style.display = 'block';
 	}
 
-    createSnapshot = () => {
-        return {
-            gridMap: this.gridMap.map(line => [...line]),
-            turn: this.turn,
-            gameOver: this.gameOver
-        };
-    };
-
 	drawHit = (x, y, player) => {
 		if (this.gridMap[y][x] !== null) {
 			return false;
@@ -124,45 +122,48 @@ class Morpion {
 		this.getCell(x, y).classList.add(`filled-${player}`);
 		this.checkWinner(player);
 
-        this.history = this.history.slice(0, this.historyIndex + 1); 
-        this.history.push(this.createSnapshot());
-        this.historyIndex++;
+        this.memento.addElement(this.createSnapshot());
 
 		return true;
 	}
 
-    restoreSnapshot = (snapshot) => {
+      createSnapshot() {
+    return {
+      gridMap: this.gridMap.map(line => [...line]), // copie du tableau
+      turn: this.turn,
+      gameOver: this.gameOver
+    };
+  }
+
+    restoreSnapshot(snapshot) {
         this.gridMap = snapshot.gridMap.map(line => [...line]);
         this.turn = snapshot.turn;
         this.gameOver = snapshot.gameOver;
 
-        // mettre à jour l’affichage
-        this.redrawBoard();
-    };
-
-    redrawBoard = () => {
+            // 🔄 réappliquer l’état sur l’UI
         this.gridMap.forEach((line, y) => {
             line.forEach((cell, x) => {
-                const el = this.getCell(x, y);
-                el.classList.remove("filled-J1", "filled-J2");
+                const cellElement = this.getCell(x, y);
+                cellElement.className = "cell"; // reset classes (⚠️ adapte selon ton HTML)
                 if (cell) {
-                    el.classList.add(`filled-${cell}`);
+                    cellElement.classList.add(`filled-${cell}`);
                 }
             });
         });
-    };
+    }
+    
 
     undo = () => {
-        if (this.historyIndex > 0) {
-            this.historyIndex--;
-            this.restoreSnapshot(this.history[this.historyIndex]);
+        const snapshot = this.memento.undo();
+        if (snapshot) {
+            this.restoreSnapshot(snapshot);
         }
     };
 
     redo = () => {
-        if (this.historyIndex < this.history.length - 1) {
-            this.historyIndex++;
-            this.restoreSnapshot(this.history[this.historyIndex]);
+        const snapshot = this.memento.redo();
+        if (snapshot) {
+            this.restoreSnapshot(snapshot);
         }
     };
 
@@ -271,3 +272,5 @@ class Morpion {
         return bestHumanScore;
     }
 }
+
+export default Morpion;
